@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="hero">
+    <p class="hero-eyebrow">// document scanner v1</p>
+    <h1 class="hero-title">Run your resume<br>through the same<br>filter recruiters use.</h1>
+    <p class="hero-sub">Upload a resume, paste the job description, and get a match score with the exact keywords that are helping — and hurting — you.</p>
+</section>
+
+<section class="scan-console">
+    <form action="{{ url_for('analyze') }}" method="post" enctype="multipart/form-data" class="console-form">
+
+        <div class="field-block">
+            <label class="field-label" for="resume">01 — Resume</label>
+            <div class="dropzone" id="dropzone">
+                <input type="file" name="resume" id="resume" accept=".pdf,.docx" required>
+                <div class="dropzone-inner">
+                    <span class="dropzone-icon">⇪</span>
+                    <span class="dropzone-text" id="dropzone-text">Drop a PDF or DOCX, or click to browse</span>
+                    <span class="dropzone-meta">Max 5 MB · parsed in-memory, deleted after scan</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="field-block">
+            <label class="field-label" for="job_description">02 — Target job description</label>
+            <textarea name="job_description" id="job_description" rows="10"
+                placeholder="Paste the full job posting here — the more complete it is, the more accurate the match score."
+                required></textarea>
+        </div>
+
+        <button type="submit" class="scan-button">
+            <span>Run scan</span>
+            <span class="scan-button-arrow">→</span>
+        </button>
+    </form>
+</section>
+
+{% if recent %}
+<section class="recent-scans">
+    <h2 class="section-label">Recent scans</h2>
+    <table class="recent-table">
+        <thead>
+            <tr><th>File</th><th>Score</th><th>When</th><th></th></tr>
+        </thead>
+        <tbody>
+        {% for r in recent %}
+            <tr>
+                <td>{{ r.filename }}</td>
+                <td class="score-cell">{{ r.ats_score }}</td>
+                <td class="muted">{{ r.created_at[:16] }}</td>
+                <td><a href="{{ url_for('result', analysis_id=r.id) }}">view →</a></td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endif %}
+
+<script>
+const input = document.getElementById('resume');
+const label = document.getElementById('dropzone-text');
+input.addEventListener('change', () => {
+    if (input.files.length) {
+        label.textContent = input.files[0].name;
+    }
+});
+</script>
+{% endblock %}

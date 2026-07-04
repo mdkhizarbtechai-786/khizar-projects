@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Scan result — {{ record.filename }}{% endblock %}
+{% block content %}
+
+<section class="result-top">
+    <div class="gauge-wrap">
+        <div class="gauge" style="--score: {{ record.ats_score }};">
+            <div class="gauge-inner">
+                <span class="gauge-score">{{ record.ats_score | round(0, 'floor') | int }}</span>
+                <span class="gauge-max">/ 100</span>
+            </div>
+        </div>
+        <p class="gauge-verdict">match score</p>
+    </div>
+
+    <div class="result-meta">
+        <h1 class="result-title">{{ record.filename }}</h1>
+        <div class="meta-row">
+            {% if record.candidate_email %}<span class="meta-chip">{{ record.candidate_email }}</span>{% endif %}
+            {% if record.candidate_phone %}<span class="meta-chip">{{ record.candidate_phone }}</span>{% endif %}
+            {% if record.experience_years %}<span class="meta-chip">{{ record.experience_years }}+ yrs experience</span>{% endif %}
+        </div>
+        <div class="score-breakdown">
+            <div class="breakdown-row">
+                <span>Keyword overlap</span>
+                <div class="bar-track"><div class="bar-fill" style="width: {{ record.ats_score }}%;"></div></div>
+            </div>
+        </div>
+        <a href="{{ url_for('index') }}" class="rescan-link">← run another scan</a>
+    </div>
+</section>
+
+<section class="skills-grid">
+    <div class="skill-panel matched">
+        <h2 class="section-label">Matched keywords ({{ matched_skills|length }})</h2>
+        {% if matched_skills %}
+        <div class="tag-row">
+            {% for s in matched_skills %}<span class="tag tag-matched">{{ s }}</span>{% endfor %}
+        </div>
+        {% else %}
+        <p class="empty-note">No direct keyword overlap found — the resume may need to speak the JD's language more closely.</p>
+        {% endif %}
+    </div>
+
+    <div class="skill-panel missing">
+        <h2 class="section-label">Missing from resume ({{ missing_skills|length }})</h2>
+        {% if missing_skills %}
+        <div class="tag-row">
+            {% for s in missing_skills %}<span class="tag tag-missing">{{ s }}</span>{% endfor %}
+        </div>
+        {% else %}
+        <p class="empty-note">No gaps detected against the keywords we could find in the job description.</p>
+        {% endif %}
+    </div>
+</section>
+
+<section class="detail-grid">
+    <div class="detail-panel">
+        <h2 class="section-label">Extracted skills by category</h2>
+        {% if skills_by_category %}
+            {% for category, skills in skills_by_category.items() %}
+            <div class="category-row">
+                <span class="category-name">{{ category }}</span>
+                <div class="tag-row">
+                    {% for s in skills %}<span class="tag">{{ s }}</span>{% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+        <p class="empty-note">No known skills detected.</p>
+        {% endif %}
+    </div>
+
+    <div class="detail-panel">
+        <h2 class="section-label">Education detected</h2>
+        {% if education %}
+        <ul class="plain-list">
+            {% for e in education %}<li>{{ e }}</li>{% endfor %}
+        </ul>
+        {% else %}
+        <p class="empty-note">No degree keywords detected.</p>
+        {% endif %}
+    </div>
+</section>
+
+<section class="roles-section">
+    <h2 class="section-label">Suggested role fits</h2>
+    <div class="roles-grid">
+    {% for role in recommended_roles %}
+        <div class="role-card">
+            <div class="role-card-top">
+                <span class="role-name">{{ role.role }}</span>
+                <span class="role-pct">{{ role.match_pct }}%</span>
+            </div>
+            <div class="bar-track thin"><div class="bar-fill" style="width: {{ role.match_pct }}%;"></div></div>
+            {% if role.missing_skills %}
+            <p class="role-gap">gap: {{ role.missing_skills[:4] | join(', ') }}</p>
+            {% endif %}
+        </div>
+    {% else %}
+        <p class="empty-note">Not enough recognized skills to suggest role fits.</p>
+    {% endfor %}
+    </div>
+</section>
+
+{% endblock %}
